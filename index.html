@@ -1,0 +1,2257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DietaChef - Recipe Finder</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f2f2f2;
+      color: #333;
+    }
+
+    header {
+      background: #1e88e5;
+      color: white;
+      padding: 15px 20px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0;
+    }
+
+    header p {
+      font-size: 18px;
+      margin-top: 10px;
+    }
+
+    main {
+      padding: 20px;
+      text-align: center;
+    }
+
+    .centered-nav {
+      margin: 50px auto;
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    .centered-nav button {
+      background: #26a69a;
+      color: white;
+      border: none;
+      padding: 15px 20px;
+      font-size: 16px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: 0.3s ease;
+    }
+
+    .centered-nav button:hover {
+      background: #1f8a81;
+      transform: scale(1.1);
+    }
+
+    section {
+      display: none;
+    }
+
+    section.active {
+      display: block;
+    }
+
+    input, select, button {
+      display: block;
+      margin: 10px auto;
+      padding: 10px;
+      width: 80%;
+      max-width: 400px;
+    }
+
+    button {
+      background: #26a69a;
+      color: white;
+      border: none;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    button:hover {
+      background: #1f8a81;
+    }
+
+    #recipe-list, #favorites-list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .recipe-card, .favorite-card {
+      background: white;
+      border: 1px solid #ddd;
+      padding: 15px;
+      width: 250px;
+      border-radius: 5px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+
+    .recipe-card button, .favorite-card button {
+      margin-top: 10px;
+      padding: 5px 10px;
+      border-radius: 5px;
+    }
+
+    footer {
+      text-align: center;
+      background: #333;
+      color: white;
+      padding: 10px 0;
+    }
+
+    .recipe-steps {
+      margin-top: 20px;
+      padding: 10px;
+      background-color: #fff;
+      border-radius: 5px;
+    }
+
+    .recipe-steps h3 {
+      margin-top: 0;
+    }
+
+    .profile-pic {
+      margin-top: 10px;
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #ddd;
+    }
+
+    #home img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>DietaChef</h1>
+    <p>Your Smart Recipe Finder</p>
+  </header>
+
+  <main>
+    <nav class="centered-nav">
+      <button onclick="showSection('home')">Home</button>
+      <button onclick="showSection('search')">Recipe Search</button>
+      <button onclick="showSection('profile')">Profile</button>
+      <button onclick="showSection('favorites')">Favorites</button>
+      <button type="button" id="voice-search-button">🎤 Voice Search</button>
+      <button id="theme-toggle">Toggle Dark/Light Mode</button>
+    </nav>
+  
+</select>
+
+    <section id="home" class="active">
+      <h2>Welcome to DietaChef!</h2>
+      <p>Find recipes that fit your dietary preferences and available ingredients!</p>
+      <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQdDaLXserVsTpAZtNmO2Qt2o_Nh9tx_hoMCA&s" alt="Delicious recipes" id="homepage-image">
+    </section>
+    <section id="meal-planning">
+      <h2>Meal Planning</h2>
+      <div>
+        <label for="meal-select">Select Recipes for Your Meal Plan:</label>
+        <select id="meal-select" multiple>
+          <!-- Options will be populated dynamically -->
+        </select>
+        <button id="add-to-meal-plan">Add to Meal Plan</button>
+      </div>
+      <h3>Your Meal Plan</h3>
+      <div id="meal-plan-list"></div>
+      <h3>Grocery List</h3>
+      <ul id="grocery-list"></ul>
+    </section>
+    <section id="search">
+      <h2>Find Recipes</h2>
+      <form id="search-form">
+        <label for="recipe-name">Recipe Name (Optional):</label>
+        <input type="text" id="recipe-name" placeholder="e.g., Vegan Salad" />
+        
+        <label for="ingredients">Enter Your Ingredients (comma-separated):</label>
+        <input type="text" id="ingredients" placeholder="e.g., eggs, tomatoes, cheese" required>
+        
+        <label for="diet">Dietary Restriction:</label>
+        <select id="diet">
+          <option value="none">None</option>
+          <option value="vegetarian">Vegetarian</option>
+          <option value="vegan">Vegan</option>
+          <option value="gluten-free">Gluten-Free</option>
+        </select>
+        
+        <button type="submit">Search Recipes</button>
+      </form>
+      <div id="recipe-list"></div>
+    </section>
+
+    <section id="profile">
+      <h2>Create Your Profile</h2>
+      <form id="profile-form">
+        <label for="name">Name:</label>
+        <input type="text" id="name" placeholder="Your Name" required>
+        <label for="email">Email:</label>
+        <input type="email" id="email" placeholder="Your Email" required>
+        <label for="diet-preference">Dietary Preference:</label>
+        <select id="diet-preference">
+          <option value="none">None</option>
+          <option value="vegetarian">Vegetarian</option>
+          <option value="vegan">Vegan</option>
+          <option value="gluten-free">Gluten-Free</option>
+        </select>
+        <label for="profile-pic">Upload Profile Picture:</label>
+        <input type="file" id="profile-pic" accept="image/*" onchange="previewProfilePic(event)">
+        <img id="profile-pic-preview" class="profile-pic" src="" alt="Profile Picture" style="display: none;">
+        <button type="submit">Save Profile</button>
+      </form>
+    </section>
+
+    <section id="favorites">
+      <h2>Your Favorite Recipes</h2>
+      <div id="favorites-list"></div>
+    </section>
+
+    <section id="recipe-steps">
+      <h2>Recipe Steps</h2>
+      <div id="recipe-details">
+        <h3>Loading...</h3>
+      </div>
+      <button onclick="showSection('search')">Back to Search</button>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2024 DietaChef</p>
+  </footer>
+
+  <script>
+    const recipes = [
+      { name: "Vegan Salad", ingredients: ["lettuce", "tomatoes", "cucumber"], diet: "vegan", steps: ["Chop vegetables", "Mix in a bowl", "Add dressing"] },
+      { name: "Cheese Omelette", ingredients: ["eggs", "cheese"], diet: "vegetarian", steps: ["Beat eggs", "Add cheese", "Cook in a pan"] },
+      { name: "Gluten-Free Pancakes", ingredients: ["eggs", "banana"], diet: "gluten-free", steps: ["Mash bananas", "Mix with eggs", "Cook in a skillet"] },
+      {
+    name: "Vegan Salad",
+    ingredients: ["lettuce", "tomatoes", "cucumber"],
+    diet: "vegan",
+    calories: 200,
+    protein: "5g",
+    steps: [
+      "Chop vegetables.",
+      "Mix in a bowl.",
+      "Add dressing.",
+      "calories: 200",
+      "protein: 5g",
+    ]
+  },
+  {
+    name: "Cheese Omelette",
+    ingredients: ["eggs", "cheese"],
+    diet: "vegetarian",
+    calories: 300,
+    protein: "15g",
+    steps: [
+      "Beat eggs.",
+      "Add cheese.",
+      "Cook in a pan.",
+       "calories: 300",
+      "protein: 15g",
+    ]
+  },
+  {
+    name: "Gluten-Free Pancakes",
+    ingredients: ["eggs", "banana"],
+    diet: "gluten-free",
+    calories: 250,
+    protein: "8g",
+    steps: [
+      "Mash bananas.",
+      "Mix with eggs.",
+      "Cook in a skillet."
+    ]
+  },
+  
+  {
+    name: "Kadhi Pakora",
+    ingredients: ["gram flour", "yogurt", "onions", "ginger", "green chilies", "turmeric", "garam masala", "cumin seeds", "mustard seeds", "curry leaves", "tamarind pulp", "salt", "oil", "coriander leaves"],
+    diet: "vegetarian",
+    calories: 400,
+    protein: "12g",
+    steps: [
+      "Make pakoras by mixing gram flour, chopped onions, green chilies, ginger, salt, and water, then deep fry the mixture into small balls.",
+      "In a pan, heat oil and add mustard seeds, cumin seeds, curry leaves, and ginger.",
+      "Add yogurt, water, turmeric, garam masala, and salt to the pan, and bring it to a simmer.",
+      "Add the fried pakoras into the kadhi and cook for 10 minutes.",
+      "Garnish with coriander leaves and serve hot with rice or roti."
+    ]
+  },
+  {
+    name: "Methi Paratha",
+    ingredients: ["wheat flour", "fenugreek leaves", "green chilies", "garam masala", "cumin seeds", "salt", "oil"],
+    diet: "vegetarian",
+    calories: 250,
+    protein: 8,
+    steps: [
+      "Mix wheat flour, chopped fenugreek leaves, green chilies, garam masala, cumin seeds, and salt to make a soft dough.",
+      "Roll the dough into small balls and flatten each ball into a round shape.",
+      "Cook each paratha on a hot griddle with oil, flipping until both sides are golden brown.",
+      "Serve hot with yogurt or pickle."
+    ]
+  },
+
+  {
+    name: "Pongal",
+    ingredients: ["rice", "moong dal", "black pepper", "cumin seeds", "ginger", "curry leaves", "cashews", "ghee", "salt"],
+    diet: "vegetarian",
+    calories: 350,
+    protein: "10g",
+    steps: [
+      "Dry roast moong dal and rice in a pan until lightly golden.",
+      "Pressure cook the rice and dal mixture with water for 3-4 whistles.",
+      "In a pan, heat ghee and add cumin seeds, black pepper, ginger, and curry leaves.",
+      "Add cashews and sauté until golden.",
+      "Add the cooked rice and dal mixture to the pan and mix well.",
+      "Cook for 5-10 minutes, stirring occasionally.",
+      "Serve hot with coconut chutney or sambar."
+    ]
+  },
+  {
+    name: "Aloo Tikki",
+    ingredients: ["potatoes", "peas", "onions", "green chilies", "coriander leaves", "cumin powder", "chili powder", "garam masala", "bread crumbs", "salt", "oil"],
+    diet: "vegetarian",
+    calories: 250,
+    protein: "6g",
+    steps: [
+      "Boil potatoes and peas, then mash them together.",
+      "Add finely chopped onions, green chilies, coriander leaves, cumin powder, chili powder, garam masala, and salt.",
+      "Shape the mixture into small patties.",
+      "Coat the patties with bread crumbs.",
+      "Heat oil in a pan and fry the tikkis until golden brown on both sides.",
+      "Serve hot with tamarind chutney.",
+      "calories: 300",
+      "protein: 15g",
+    ]
+  },
+  {
+    name: "Gajar Halwa",
+    ingredients: ["carrots", "milk", "sugar", "ghee", "cardamom powder", "cashews", "raisins"],
+    diet: "vegetarian",
+    calories: 350,
+    protein: "8g",
+    steps: [
+      "Grate the carrots and cook them in a pan with milk.",
+      "Stir occasionally and cook until the milk evaporates and the mixture thickens.",
+      "Add sugar, cardamom powder, and ghee.",
+      "Cook for 10-15 minutes until the mixture becomes halwa consistency.",
+      "Garnish with cashews and raisins.",
+      "Serve warm."
+    ]
+  },
+  {
+    name: "Biryani",
+    ingredients: ["basmati rice", "chicken or mutton", "onions", "tomatoes", "yogurt", "ginger", "garlic", "garam masala", "cinnamon", "cardamom", "cloves", "saffron", "fresh coriander", "mint leaves", "salt", "oil"],
+    diet: "non-vegetarian",
+    calories: 450,
+    protein: "25g",
+    steps: [
+      "Marinate chicken or mutton with yogurt, ginger-garlic paste, and garam masala.",
+      "Soak basmati rice for 30 minutes.",
+      "Heat oil in a pan and sauté onions until golden brown.",
+      "Add chopped tomatoes, garam masala, cinnamon, cardamom, and cloves.",
+      "Add the marinated meat and cook until tender.",
+      "In a separate pot, cook the soaked rice and saffron until fluffy.",
+      "Layer the rice and meat in a large pot and cook on low heat for 15-20 minutes.",
+      "Garnish with fresh coriander and mint leaves, and serve hot.",
+      "calories: 450",
+    "protein: 25g",
+    ]
+  },
+  {
+    name: "Pav Bhaji",
+    ingredients: ["potatoes", "tomatoes", "onions", "green bell peppers", "peas", "cauliflower", "carrot", "garlic", "ginger", "pav bhaji masala", "chili powder", "salt", "butter", "pav (bread rolls)", "coriander leaves"],
+    diet: "vegetarian",
+    calories: 350,
+    protein: "8g",
+    steps: [
+      "Boil potatoes, peas, carrots, and cauliflower.",
+      "Heat butter in a pan, sauté onions, tomatoes, and green bell peppers.",
+      "Add ginger, garlic, and pav bhaji masala, and sauté for a few minutes.",
+      "Mash the boiled vegetables and add to the pan.",
+      "Add salt, chili powder, and cook the bhaji for 10-15 minutes.",
+      "Toast pav in butter on a griddle.",
+      "Serve the bhaji with the toasted pav, garnished with fresh coriander and a squeeze of lemon."
+    ]
+  },
+  
+ 
+  
+  {
+    name: "Palak Paneer",
+    ingredients: ["spinach", "paneer", "onions", "garlic", "ginger", "tomatoes", "green chilies", "cumin seeds", "garam masala", "cream", "salt", "oil"],
+    diet: "vegetarian",
+    calories: 350,
+    protein: "15g",
+    steps: [
+      "Step 1: Blanch spinach leaves in boiling water, then blend into a smooth puree.",
+      "Step 2: Heat oil in a pan and sauté cumin seeds, onions, garlic, and ginger.",
+      "Step 3: Add chopped tomatoes and cook until soft.",
+      "Step 4: Add the spinach puree, garam masala, and salt, and cook for 5-10 minutes.",
+      "Step 5: Add cubed paneer and mix gently.",
+      "Step 6: Stir in cream and cook for another 2 minutes.",
+      "Step 7: Garnish with fresh coriander leaves and serve with naan or rice."
+    ]
+  },
+  
+  
+  {
+    name: "Chole Bhature",
+    ingredients: ["chickpeas", "flour", "yogurt", "onions", "tomatoes", "green chilies", "garlic", "ginger", "garam masala", "chili powder", "cumin", "salt", "oil", "fresh coriander", "bhature (deep-fried bread)"],
+    diet: "vegetarian",
+    calories: 450,
+    protein: "15g",
+    steps: [
+      "Step 1: Soak chickpeas overnight and cook them until soft.",
+      "Step 2: In a pan, heat oil and sauté chopped onions, garlic, and ginger.",
+      "Step 3: Add chopped tomatoes, green chilies, and cook until soft.",
+      "Step 4: Add garam masala, chili powder, cumin, and salt.",
+      "Step 5: Add the cooked chickpeas and mix well.",
+      "Step 6: Cook for 10 minutes on low heat.",
+      "Step 7: Garnish with fresh coriander leaves.",
+      "Step 8: Serve with bhature, a type of deep-fried bread."
+    ]
+  },
+  {
+    name: "Dhokla",
+    ingredients: ["rice flour", "besan (gram flour)", "yogurt", "green chilies", "ginger", "mustard seeds", "cumin", "turmeric", "baking soda", "curry leaves", "salt", "sugar", "oil"],
+    diet: "vegetarian",
+    calories: 150,
+    protein: "5g",
+    steps: [
+      "Step 1: Mix besan, rice flour, yogurt, water, salt, turmeric, and sugar to form a smooth batter.",
+      "Step 2: Add a pinch of baking soda and mix.",
+      "Step 3: Pour the batter into a greased steaming dish.",
+      "Step 4: Steam the mixture for 15-20 minutes until firm.",
+      "Step 5: In a pan, heat oil, add mustard seeds, cumin, curry leaves, and chopped green chilies.",
+      "Step 6: Pour this tempering over the steamed dhokla.",
+      "Step 7: Cut into pieces and serve hot with chutney."
+    ]
+  },
+  {
+    name: "Mutton Korma",
+    ingredients: ["mutton", "onions", "garlic", "ginger", "tomatoes", "yogurt", "cashews", "coriander powder", "cumin", "turmeric", "garam masala", "oil", "salt"],
+    diet: "non-vegetarian",
+    calories: 500,
+    protein: "30g",
+    steps: [
+      "Step 1: Heat oil in a pan and sauté onions until golden brown.",
+      "Step 2: Add ginger-garlic paste and cook until fragrant.",
+      "Step 3: Add mutton pieces and sear until browned.",
+      "Step 4: Add chopped tomatoes, coriander powder, cumin, turmeric, and salt.",
+      "Step 5: Cook until tomatoes soften, then add yogurt and cashew paste.",
+      "Step 6: Add water and simmer for 30-40 minutes until mutton is tender.",
+      "Step 7: Sprinkle garam masala and cook for an additional 5 minutes.",
+      "Step 8: Garnish with fresh coriander leaves and serve with naan or rice."
+    ]
+  },
+  {
+    name: "Pesarattu",
+    ingredients: ["green gram (moong dal)", "rice", "ginger", "green chilies", "onions", "coriander leaves", "salt", "oil"],
+    diet: "vegetarian",
+    calories: 250,
+    protein: "15g",
+    steps: [
+      "Step 1: Soak moong dal and rice overnight and grind them into a smooth batter.",
+      "Step 2: Add chopped ginger, green chilies, and salt to the batter.",
+      "Step 3: Heat a griddle and pour a ladle of batter, spreading it thin.",
+      "Step 4: Cook the pesarattu until golden brown on both sides.",
+      "Step 5: Sprinkle chopped onions and coriander leaves over the top.",
+      "Step 6: Serve hot with chutney."
+    ]
+  },
+  {
+    name: "Aloo Paratha",
+    ingredients: ["whole wheat flour", "potatoes", "onions", "green chilies", "garam masala", "coriander powder", "salt", "oil", "fresh coriander", "yogurt"],
+    diet: "vegetarian",
+    calories: "300",
+    protein: "8g",
+    steps: [
+      "Step 1: Boil and mash the potatoes.",
+      "Step 2: Add chopped onions, green chilies, coriander powder, garam masala, and salt to the mashed potatoes.",
+      "Step 3: Divide the dough and stuffing into small balls.",
+      "Step 4: Roll the dough into flat circles and stuff them with the potato mixture.",
+      "Step 5: Roll out the stuffed dough into a paratha.",
+      "Step 6: Heat a pan and cook the paratha with oil on both sides until golden brown.",
+      "Step 7: Serve with yogurt and pickle.",
+      
+      "calories: 350",
+    "protein: 8g",
+    "fat: 11g",
+    "fiber: 8.7g"
+
+    ]
+  },
+  {
+    name: "Bhindi Masala",
+    ingredients: ["Ladies fingure (bhindi)", "onions", "tomatoes", "green chilies", "garam masala", "turmeric", "coriander powder", "cumin seeds", "salt", "oil"],
+    diet: "vegetarian",
+    calories: 150,
+    protein: "4g",
+    steps: [
+      "Step 1: Heat oil in a pan and sauté cumin seeds.",
+      "Step 2: Add chopped onions and cook until golden brown.",
+      "Step 3: Add chopped tomatoes and green chilies, cook until soft.",
+      "Step 4: Add garam masala, coriander powder, turmeric, and salt.",
+      "Step 5: Add chopped okra and stir-fry for 10-15 minutes until tender.",
+      "Step 6: Garnish with fresh coriander and serve with roti or rice."
+    ]
+  },
+  {
+    name: "Sambar",
+    ingredients: ["toor dal", "vegetables (carrot, pumpkin, drumstick)", "onions", "tomatoes", "sambar powder", "tamarind", "mustard seeds", "curry leaves", "green chilies", "salt", "oil"],
+    diet: "vegetarian",
+    calories: 200,
+    protein: "8g",
+    steps: [
+      "Step 1: Cook toor dal in a pressure cooker until soft.",
+      "Step 2: In a pan, heat oil and add mustard seeds, curry leaves, and green chilies.",
+      "Step 3: Add chopped onions and tomatoes, and sauté until soft.",
+      "Step 4: Add chopped vegetables and cook for 5 minutes.",
+      "Step 5: Add sambar powder, tamarind pulp, and salt.",
+      "Step 6: Add the cooked dal to the pan and bring to a boil.",
+      "Step 7: Let the sambar simmer for 10-15 minutes.",
+      "Step 8: Serve with rice or idli."
+    ]
+  },
+  {
+    name: "Methi Thepla",
+    ingredients: ["wheat flour", "fenugreek leaves", "yogurt", "green chilies", "cumin seeds", "turmeric", "red chili powder", "salt", "oil"],
+    diet: "vegetarian",
+    calories: 200,
+    protein: "6g",
+    steps: [
+      "Step 1: Mix wheat flour, chopped fenugreek leaves, yogurt, and spices to make a dough.",
+      "Step 2: Divide the dough into small balls and roll each into a flat circle.",
+      "Step 3: Cook the thepla on a griddle, using oil on both sides until golden brown.",
+      "Step 4: Serve with yogurt or pickle."
+    ]
+  },
+  {
+    name: "Tawa Pulao",
+    ingredients: ["rice", "mixed vegetables", "onions", "tomatoes", "green chilies", "garam masala", "chili powder", "cumin seeds", "oil", "fresh coriander"],
+    diet: "vegetarian",
+    calories: 250,
+    protein: "6g",
+    steps: [
+      "Step 1: Heat oil in a pan and sauté cumin seeds.",
+      "Step 2: Add chopped onions, green chilies, and cook until soft.",
+      "Step 3: Add chopped tomatoes, mixed vegetables, and cook until tender.",
+      "Step 4: Add garam masala, chili powder, and salt.",
+      "Step 5: Add cooked rice and toss well.",
+      "Step 6: Garnish with fresh coriander leaves.",
+      "Step 7: Serve with raita."
+    ]
+  },
+  
+
+  {
+    name: "Chana Masala",
+    ingredients: ["chickpeas", "onions", "tomatoes", "ginger-garlic paste", "coriander powder", "garam masala", "cumin", "cinnamon", "bay leaves", "green chilies"],
+    diet: "vegetarian",
+    calories: 250,
+    protein: "15g",
+    steps: [
+      "Step 1: Soak chickpeas overnight and pressure cook them.",
+      "Step 2: Heat oil in a pan and add bay leaves and cinnamon.",
+      "Step 3: Add chopped onions and sauté until golden.",
+      "Step 4: Add ginger-garlic paste and cook for 1 minute.",
+      "Step 5: Add chopped tomatoes and cook until soft.",
+      "Step 6: Add coriander powder, garam masala, and cumin.",
+      "Step 7: Add cooked chickpeas and mix well.",
+      "Step 8: Add water to adjust the consistency.",
+      "Step 9: Simmer for 10 minutes.",
+      "Step 10: Garnish with cilantro and serve with rice or roti."
+    ]
+  },
+  {
+    name: "Kebabs",
+    ingredients: ["minced meat", "onions", "green chilies", "ginger-garlic paste", "garam masala", "coriander powder", "lemon juice", "fresh coriander", "salt", "oil"],
+    diet: "none",
+    calories: 150,
+    protein: "6g",
+    steps: [
+      "Step 1: Mix minced meat, finely chopped onions, ginger-garlic paste, and green chilies.",
+      "Step 2: Add garam masala, coriander powder, salt, and lemon juice.",
+      "Step 3: Shape the mixture into small kebabs.",
+      "Step 4: Heat oil in a pan or grill.",
+      "Step 5: Fry or grill the kebabs on medium heat for 5-7 minutes.",
+      "Step 6: Flip the kebabs and cook the other side.",
+      "Step 7: Ensure the kebabs are golden brown and cooked through.",
+      "Step 8: Garnish with fresh coriander.",
+      "Step 9: Serve with mint chutney.",
+      "Step 10: Optional: Serve with onion rings and lemon wedges."
+    ]
+  },
+  {
+    name: "Samosa",
+    ingredients: ["potatoes", "peas", "onions", "green chilies", "cumin", "coriander powder", "garam masala", "curry leaves", "wheat flour", "oil"],
+    diet: "vegetarian",
+    calories: 170,
+    protein: "8g",
+    steps: [
+      "Step 1: Boil potatoes and mash them.",
+      "Step 2: Heat oil in a pan and add cumin seeds and curry leaves.",
+      "Step 3: Add onions and green chilies, sautéing until golden.",
+      "Step 4: Add peas, mashed potatoes, coriander powder, garam masala, and salt.",
+      "Step 5: Cook the mixture for 5 minutes and set aside to cool.",
+      "Step 6: Make a dough with wheat flour, water, and salt.",
+      "Step 7: Roll out the dough into small circles.",
+      "Step 8: Cut each circle in half and form a cone.",
+      "Step 9: Stuff the cone with the potato filling and seal the edges.",
+      "Step 10: Deep fry the samosas until golden and crispy."
+    ]
+  },
+  
+  {
+    name: "Pulao",
+    ingredients: ["basmati rice", "onions", "green peas", "cinnamon", "cardamom", "bay leaves", "cumin seeds", "coriander powder", "water", "salt"],
+    diet: "vegetarian",
+    calories: 150,
+    protein: "4g",
+    steps: [
+      "Step 1: Wash and soak the rice for 20 minutes.",
+      "Step 2: Heat oil in a pan and add cinnamon, cardamom, and bay leaves.",
+      "Step 3: Add sliced onions and sauté until golden.",
+      "Step 4: Add green peas and cook for 2 minutes.",
+      "Step 5: Add rice and sauté for 5 minutes.",
+      "Step 6: Add water, salt, and coriander powder.",
+      "Step 7: Bring to a boil and reduce the heat.",
+      "Step 8: Cover the pan and simmer until the rice is cooked.",
+      "Step 9: Let it rest for 10 minutes.",
+      "Step 10: Fluff the rice and serve hot with raita."
+    ]
+  },
+  {
+    name: "Mushroom Masala",
+    ingredients: ["mushrooms", "onions", "tomatoes", "garam masala", "coriander powder", "cumin seeds", "ginger-garlic paste", "green chilies", "cream", "cilantro"],
+    diet: "vegetarian",
+    calories: 150,
+    protein: "4g",
+    steps: [
+      "Step 1: Wash and chop mushrooms.",
+      "Step 2: Heat oil and add cumin seeds.",
+      "Step 3: Add chopped onions and sauté until golden.",
+      "Step 4: Add ginger-garlic paste and cook for 1 minute.",
+      "Step 5: Add chopped tomatoes and cook until soft.",
+      "Step 6: Add garam masala, coriander powder, and salt.",
+      "Step 7: Add mushrooms and cook until they release moisture.",
+      "Step 8: Add a little water and cook until mushrooms are tender.",
+      "Step 9: Stir in cream and simmer for 5 minutes.",
+      "Step 10: Garnish with cilantro and serve hot."
+    ]
+  },
+  {
+    name: "Masala Dosa",
+    ingredients: ["rice", "urad dal", "potatoes", "mustard seeds", "curry leaves", "tamarind paste", "green chilies", "turmeric", "salt", "oil"],
+    diet: "vegetarian",
+    calories: 150,
+    protein: "4g",
+    steps: [
+      "Step 1: Soak rice and urad dal for 6 hours and grind into a batter.",
+      "Step 2: Let the batter ferment overnight.",
+      "Step 3: Boil potatoes and mash them.",
+      "Step 4: Heat oil and add mustard seeds and curry leaves.",
+      "Step 5: Add onions and sauté until golden.",
+      "Step 6: Add turmeric, green chilies, and mashed potatoes.",
+      "Step 7: Add tamarind paste and cook for 5 minutes.",
+      "Step 8: Heat a tawa and pour the dosa batter.",
+      "Step 9: Cook the dosa until golden and crispy.",
+      "Step 10: Stuff with the potato filling and serve with chutney."
+    ]
+  },
+ {
+    name: "Vegetable Biryani",
+    ingredients: ["rice", "mixed vegetables", "onions", "tomatoes", "garlic", "ginger", "garam masala", "bay leaves", "cinnamon", "cardamom"],
+    diet: "vegetarian",
+    calories: 280,
+    protein: "6g",
+    steps: [
+      "Step 1: Wash and soak the rice for 30 minutes.",
+      "Step 2: Heat oil and sauté onions until golden.",
+      "Step 3: Add ginger-garlic paste and cook for 2 minutes.",
+      "Step 4: Add chopped tomatoes and cook until soft.",
+      "Step 5: Add garam masala, cinnamon, and cardamom.",
+      "Step 6: Add chopped vegetables and sauté for 5 minutes.",
+      "Step 7: Add soaked rice and stir gently.",
+      "Step 8: Add water and cook on medium flame until rice is done.",
+      "Step 9: Let it rest for 10 minutes, then fluff the rice.",
+      "Step 10: Serve hot with raita or curry."
+    ]
+  },
+
+  {
+    name: "Tandoori Chicken",
+    ingredients: ["chicken", "yogurt", "lemon juice", "garam masala", "cumin", "paprika", "ginger-garlic paste", "red chili powder", "coriander powder", "cooking oil"],
+    diet: "none",
+    calories: 150,
+    protein: "4g",
+    steps: [
+      "Step 1: Make deep cuts in the chicken pieces.",
+      "Step 2: In a bowl, mix yogurt, lemon juice, ginger-garlic paste, and all spices.",
+      "Step 3: Coat the chicken with the marinade and let it rest for at least 2 hours (preferably overnight).",
+      "Step 4: Preheat the oven to 400°F (200°C).",
+      "Step 5: Place the marinated chicken on a baking tray lined with parchment paper.",
+      "Step 6: Brush the chicken with some oil or butter.",
+      "Step 7: Bake the chicken for 25-30 minutes or until cooked through and slightly charred.",
+      "Step 8: Check the internal temperature to ensure it's fully cooked.",
+      "Step 9: Garnish with fresh cilantro and lemon wedges.",
+      "Step 10: Serve hot with naan or rice."
+    ]
+  },
+  { 
+    name: "Biryani",
+    ingredients: [" rice", "chicken", "onions", "garlic", "tomatoes", "yogurt", "spices", "cilantro", "mint", "saffron"],
+    diet: "none",
+    calories: 150,
+    protein: "4g",
+    steps: [
+      "Step 1: Soak basmati rice for 30 minutes.",
+      "Step 2: Heat oil in a pan and sauté onions until golden brown.",
+      "Step 3: Add ginger-garlic paste and sauté until fragrant.",
+      "Step 4: Add chicken pieces and cook until they are browned.",
+      "Step 5: Add tomatoes and cook until soft.",
+      "Step 6: Add yogurt and spices like garam masala, chili powder, and turmeric.",
+      "Step 7: Cook the chicken in the gravy until it becomes tender.",
+      "Step 8: Boil rice with whole spices like cardamom, cinnamon, and cloves.",
+      "Step 9: Layer the rice and chicken mixture, adding saffron-infused milk and mint leaves.",
+      "Step 10: Cook the biryani on low heat (dum) for 15-20 minutes and serve with raita."
+    ]
+  },
+  { 
+    name: "Butter Chicken",
+    ingredients: ["chicken", "butter", "tomatoes", "cream", "spices", "garlic", "ginger", "onions", "cilantro"],
+    diet: "none",
+    calories: 150,
+    protein: "4g",
+    steps: [
+      "Step 1: Marinate the chicken with yogurt, ginger, garlic, and spices for at least 30 minutes.",
+      "Step 2: Heat butter in a pan and fry onions until golden brown.",
+      "Step 3: Add ginger-garlic paste and sauté until fragrant.",
+      "Step 4: Add pureed tomatoes and cook until the oil separates.",
+      "Step 5: Add garam masala and cook for a few minutes.",
+      "Step 6: Add marinated chicken and cook until the chicken is tender.",
+      "Step 7: Add cream and mix well.",
+      "Step 8: Simmer the mixture on low heat for 10 minutes.",
+      "Step 9: Garnish with cilantro leaves.",
+      "Step 10: Serve hot with naan or rice."
+    ]
+  },
+  {
+  name: "Tea",
+  ingredients: ["water", "tea leaves", "milk", "sugar", "ginger (optional)", "cardamom (optional)"],
+  diet: "vegetarian",
+  calories: 98,
+    protein: "2g",
+  steps: [
+    "Step 1: Heat water in a saucepan and bring it to a boil.",
+    "Step 2: Add tea leaves or tea powder and let it simmer for 2-3 minutes.",
+    "Step 3: Add milk and sugar according to taste, and stir well.",
+    "Step 4: For added flavor, crush ginger and cardamom and add to the boiling tea.",
+    "Step 5: Let the tea simmer for another 2-3 minutes.",
+    "Step 6: Strain the tea using a strainer.",
+    "Step 7: Pour into cups and serve hot."
+  ]
+},
+{
+  name: "Veg Manchurian",
+  ingredients: [
+    "cabbage", "carrots", "capsicum", "all-purpose flour", "cornflour", "garlic", 
+    "ginger", "soy sauce", "tomato ketchup", "vinegar", "green chilies", 
+    "spring onions", "salt", "pepper", "oil"
+  ],
+  diet: "vegetarian",
+  calories: 150,
+    protein: "4g",
+  steps: [
+    "Step 1: Grate cabbage and carrots, mix with salt, and set aside for 10 minutes. Squeeze out excess water.",
+    "Step 2: Add all-purpose flour, cornflour, ginger, garlic paste, and pepper to the grated vegetables. Mix to form a dough.",
+    "Step 3: Shape the dough into small balls and deep fry them until golden brown. Set aside.",
+    "Step 4: Heat oil in a pan and sauté finely chopped garlic, ginger, and green chilies until fragrant.",
+    "Step 5: Add soy sauce, tomato ketchup, vinegar, and a pinch of pepper. Stir well.",
+    "Step 6: Add water and bring the mixture to a boil. Make a slurry of cornflour and water, then add it to the pan to thicken the sauce.",
+    "Step 7: Add the fried vegetable balls to the sauce and gently mix to coat.",
+    "Step 8: Garnish with chopped spring onions.",
+    "Step 9: Serve hot as a snack or with fried rice."
+  ]
+},
+{
+  name: "Semiya Upma",
+  ingredients: [
+    "vermicelli", "onions", "green chilies", "carrots", "peas", 
+    "curry leaves", "mustard seeds", "turmeric powder", "salt", "water", "oil"
+  ],
+  diet: "vegetarian",
+  calories: 150,
+    protein: "4g",
+  steps: [
+    "Step 1: Dry roast the vermicelli until golden brown and set aside.",
+    "Step 2: Heat oil in a pan and add mustard seeds. Let them splutter.",
+    "Step 3: Add curry leaves, finely chopped onions, and green chilies. Sauté until onions are translucent.",
+    "Step 4: Add diced carrots, peas, and turmeric powder. Cook for 5 minutes.",
+    "Step 5: Add water (2 cups for 1 cup of vermicelli) and bring it to a boil.",
+    "Step 6: Add roasted vermicelli and salt. Stir well to combine.",
+    "Step 7: Cover and cook on low heat until the water is absorbed and the vermicelli is cooked.",
+    "Step 8: Fluff the upma with a fork.",
+    "Step 9: Garnish with freshly chopped coriander leaves.",
+    "Step 10: Serve hot with chutney or pickle."
+  ]
+},
+{
+  name: "Barbecue Chicken",
+  ingredients: [
+    "chicken pieces (drumsticks, thighs, or wings)", "barbecue sauce", "garlic", "ginger", 
+    "soy sauce", "honey", "paprika", "lemon juice", "salt", "pepper", "oil"
+  ],
+  diet: "none",
+  calories: 150,
+    protein: "4g",
+  steps: [
+    "Step 1: In a bowl, mix barbecue sauce, minced garlic, ginger paste, soy sauce, honey, paprika, lemon juice, salt, and pepper to create a marinade.",
+    "Step 2: Marinate the chicken pieces in the prepared mixture and refrigerate for at least 2 hours (preferably overnight).",
+    "Step 3: Preheat a grill or barbecue to medium heat and brush it lightly with oil.",
+    "Step 4: Place the marinated chicken pieces on the grill.",
+    "Step 5: Cook the chicken for 5-7 minutes on each side, basting occasionally with more barbecue sauce.",
+    "Step 6: Continue grilling until the chicken is fully cooked and has a smoky, charred appearance.",
+    "Step 7: Remove the chicken from the grill and let it rest for a few minutes.",
+    "Step 8: Serve hot with additional barbecue sauce and a side of salad or fries."
+  ]
+},
+{
+  name: "Chicken Leg Pieces Mandi",
+  ingredients: [
+    "chicken leg pieces", "basmati rice", "onions", "tomatoes", "yogurt", "garlic", 
+    "ginger", "mandi spice mix", "saffron", "ghee", "cardamom", "cinnamon", 
+    "cloves", "bay leaves", "raisins", "almonds", "salt", "water"
+  ],
+  diet: "none",
+  steps: [
+    "Step 1: Marinate the chicken leg pieces with yogurt, garlic paste, ginger paste, and mandi spice mix. Set aside for at least 1 hour.",
+    "Step 2: In a large pot, heat ghee and sauté cardamom, cinnamon, cloves, and bay leaves until fragrant.",
+    "Step 3: Add thinly sliced onions and cook until golden brown.",
+    "Step 4: Add chopped tomatoes and cook until soft. Then add the marinated chicken and cook until lightly browned.",
+    "Step 5: Remove the chicken and set it aside. Add water to the pot and bring it to a boil.",
+    "Step 6: Add washed basmati rice and salt to the boiling water. Stir well and cover the pot.",
+    "Step 7: While the rice cooks, preheat an oven to 200°C (392°F). Place the chicken leg pieces on a baking tray and roast until golden and cooked through.",
+    "Step 8: Once the rice is done, layer the roasted chicken leg pieces on top of the rice in the pot.",
+    "Step 9: Dissolve saffron in warm milk and drizzle it over the rice. Cover the pot and let it rest for 10 minutes.",
+    "Step 10: Garnish with raisins and almonds. Serve hot with raita and salad."
+  ]
+},
+{
+  name: "Chicken Mandi",
+  calories: 150,
+    protein: "4g",
+  ingredients: [
+    "chicken (whole or pieces)", "basmati rice", "onions", "tomatoes", "garlic", 
+    "ginger", "yogurt", "mandi spice mix", "saffron", "ghee or oil", 
+    "cardamom", "cinnamon", "cloves", "bay leaves", "raisins", "almonds", 
+    "salt", "pepper", "water", "charcoal (for smoky flavor)"
+  ],
+  diet: "none",
+  steps: [
+    "Step 1: In a bowl, marinate the chicken with yogurt, garlic paste, ginger paste, mandi spice mix, salt, and pepper. Refrigerate for 1-2 hours.",
+    "Step 2: Heat ghee or oil in a large pot. Add cardamom, cinnamon, cloves, and bay leaves, and sauté until fragrant.",
+    "Step 3: Add finely chopped onions and cook until golden brown.",
+    "Step 4: Add chopped tomatoes and cook until they soften. Then add water and bring it to a boil.",
+    "Step 5: Wash the basmati rice and add it to the boiling water. Season with salt and cook until the rice is almost done.",
+    "Step 6: While the rice is cooking, preheat an oven to 200°C (392°F). Place the marinated chicken on a baking tray and roast until cooked and golden.",
+    "Step 7: Once the rice is cooked, place the roasted chicken pieces on top of the rice in the pot.",
+    "Step 8: Dissolve saffron in warm milk and drizzle it over the rice. Cover the pot and let it rest on low heat for 10-15 minutes.",
+    "Step 9: For a smoky flavor, heat a piece of charcoal until red hot. Place it in a small foil bowl, add a drop of ghee, and place it in the pot. Cover immediately to trap the smoke. Let it sit for 5 minutes.",
+    "Step 10: Garnish the mandi with raisins and almonds. Serve hot with raita and salad."
+  ]
+},{
+  name: "Roomali Roti",
+  ingredients: [
+    "all-purpose flour", 
+    "whole wheat flour", 
+    "salt", 
+    "water", 
+    "oil"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: In a bowl, mix all-purpose flour, whole wheat flour, and salt.",
+    "Step 2: Gradually add water and knead the dough until it becomes smooth and soft.",
+    "Step 3: Add a few drops of oil and knead the dough again. Cover it with a damp cloth and let it rest for 30 minutes.",
+    "Step 4: Divide the dough into small equal-sized balls.",
+    "Step 5: Roll out each ball into a very thin, round sheet using a rolling pin. Dust with flour as needed to prevent sticking.",
+    "Step 6: Heat an inverted wok (or a flat pan) over medium-high heat until hot.",
+    "Step 7: Place the rolled-out dough onto the hot wok. Cook for a few seconds until bubbles appear.",
+    "Step 8: Flip the roti and cook the other side for a few more seconds. The roti should be soft and pliable.",
+    "Step 9: Fold the cooked roti and place it in a cloth to keep it warm and soft.",
+    "Step 10: Serve hot with curries, kebabs, or tandoori dishes."
+  ]
+},
+{
+  name: "Dal Tadka",
+  ingredients: [
+    "yellow lentils (toor dal or moong dal)", 
+    "onions", 
+    "tomatoes", 
+    "garlic", 
+    "ginger", 
+    "green chilies", 
+    "cumin seeds", 
+    "mustard seeds", 
+    "ghee or oil", 
+    "turmeric powder", 
+    "red chili powder", 
+    "garam masala", 
+    "cilantro", 
+    "salt"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Rinse the lentils thoroughly and cook them in a pressure cooker with water, turmeric, and salt until soft.",
+    "Step 2: In a separate pan, heat ghee or oil and add cumin seeds and mustard seeds. Let them splutter.",
+    "Step 3: Add chopped onions and sauté until golden brown.",
+    "Step 4: Add minced garlic, ginger, and green chilies. Sauté until fragrant.",
+    "Step 5: Add chopped tomatoes and cook until they turn soft and release oil.",
+    "Step 6: Add red chili powder and garam masala, and cook the masala for a minute.",
+    "Step 7: Add the cooked dal to the pan and mix well. Adjust consistency by adding water if needed.",
+    "Step 8: Let the dal simmer for 5-10 minutes on low heat.",
+    "Step 9: Garnish with fresh cilantro leaves.",
+    "Step 10: Serve hot with rice or roti and enjoy!"
+  ]
+},
+{
+  name: "Kaju Paneer Butter Masala",
+  ingredients: [
+    "paneer (cottage cheese)", 
+    "cashews", 
+    "butter", 
+    "onions", 
+    "tomatoes", 
+    "ginger-garlic paste", 
+    "green chili", 
+    "cream", 
+    "garam masala", 
+    "cumin seeds", 
+    "kasuri methi (dried fenugreek leaves)", 
+    "turmeric powder", 
+    "red chili powder", 
+    "coriander powder", 
+    "salt", 
+    "fresh cilantro for garnish"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Heat butter in a pan and sauté cashews until golden brown. Remove and set aside.",
+    "Step 2: In the same pan, add cumin seeds and sauté until they splutter.",
+    "Step 3: Add finely chopped onions and sauté until golden brown.",
+    "Step 4: Add ginger-garlic paste and green chili, and sauté until fragrant.",
+    "Step 5: Add chopped tomatoes and cook until soft. Let the mixture cool and blend into a smooth paste.",
+    "Step 6: In the same pan, add butter and the tomato paste. Cook until the butter begins to separate from the paste.",
+    "Step 7: Add turmeric powder, red chili powder, coriander powder, and salt. Cook for a couple of minutes.",
+    "Step 8: Add water to reach the desired gravy consistency and bring to a simmer.",
+    "Step 9: Add cubed paneer, sautéed cashews, and kasuri methi. Stir gently and cook for 5 minutes.",
+    "Step 10: Add cream, mix well, and simmer for another 5-10 minutes.",
+    "Step 11: Garnish with fresh cilantro and serve hot with naan, roti, or rice."
+  ]
+},
+{
+  name: "Hot Dog",
+  calories: 150,
+    protein: "4g",
+  ingredients: [
+    "hot dog buns", 
+    "sausages", 
+    "ketchup", 
+    "mustard", 
+    "pickles", 
+    "onions", 
+    "relish", 
+    "cheese slices"
+  ],
+  diet: "none",
+  steps: [
+    "Step 1: Cook the sausages by grilling or boiling them until fully cooked.",
+    "Step 2: Toast the hot dog buns lightly on a grill or in a toaster.",
+    "Step 3: Place the cooked sausage in the bun.",
+    "Step 4: Add a slice of cheese on top of the sausage (optional).",
+    "Step 5: Top with ketchup, mustard, and relish.",
+    "Step 6: Add pickles and onions as toppings.",
+    "Step 7: Serve immediately with some chips or a side salad."
+  ]
+},{
+  name: "Avocado Toast",
+  ingredients: [
+    "avocado", 
+    "whole wheat bread", 
+    "lemon", 
+    "olive oil", 
+    "salt", 
+    "pepper", 
+    "chili flakes", 
+    "garlic", 
+    "parsley"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Toast the slices of whole wheat bread until crispy.",
+    "Step 2: Mash the avocado in a bowl and add lemon juice, salt, pepper, and chili flakes.",
+    "Step 3: Optionally, rub the toast with a garlic clove for extra flavor.",
+    "Step 4: Spread the mashed avocado mixture evenly on the toast.",
+    "Step 5: Drizzle a little olive oil on top and garnish with chopped parsley.",
+    "Step 6: Serve as a quick breakfast or snack."
+  ]
+},
+{
+  name: "Shawarma",
+  ingredients: [
+    "chicken thighs", 
+    "yogurt", 
+    "garlic", 
+    "lemon juice", 
+    "olive oil", 
+    "cumin", 
+    "paprika", 
+    "turmeric", 
+    "cinnamon", 
+    "coriander powder", 
+    "salt", 
+    "pita bread", 
+    "tomatoes", 
+    "cucumbers", 
+    "onions", 
+    "garlic sauce or tahini"
+  ],
+  diet: "none",
+  steps: [
+    "Step 1: Marinate the chicken with yogurt, garlic, lemon juice, olive oil, cumin, paprika, turmeric, cinnamon, coriander powder, and salt. Let it marinate for at least 2 hours.",
+    "Step 2: Grill the chicken on skewers or in a pan until fully cooked.",
+    "Step 3: Warm the pita bread and stuff with grilled chicken.",
+    "Step 4: Add tomatoes, cucumbers, onions, and your choice of garlic sauce or tahini.",
+    "Step 5: Wrap the pita tightly and serve hot."
+  ]
+},
+{
+  name: "Spring Rolls",
+  ingredients: [
+    "spring roll wrappers", 
+    "cabbage", 
+    "carrots", 
+    "onions", 
+    "mushrooms", 
+    "garlic", 
+    "soy sauce", 
+    "ginger", 
+    "salt", 
+    "pepper", 
+    "oil for frying"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Finely chop the cabbage, carrots, onions, and mushrooms.",
+    "Step 2: Heat oil in a pan and sauté garlic, ginger, and onions until fragrant.",
+    "Step 3: Add the chopped vegetables and stir-fry until softened.",
+    "Step 4: Add soy sauce, salt, and pepper. Cook for another 2-3 minutes.",
+    "Step 5: Let the vegetable mixture cool before filling the spring roll wrappers.",
+    "Step 6: Place a spoonful of the mixture on the wrapper, fold the sides, and roll tightly.",
+    "Step 7: Heat oil in a pan and fry the spring rolls until golden and crispy.",
+    "Step 8: Serve hot with a dipping sauce."
+  ]
+},
+{
+  name: "Nuggets",
+  ingredients: [
+    "chicken breast", 
+    "bread crumbs", 
+    "egg", 
+    "flour", 
+    "garlic powder", 
+    "onion powder", 
+    "salt", 
+    "pepper", 
+    "oil for frying"
+  ],
+  diet: "none",
+  steps: [
+    "Step 1: Cut the chicken breast into bite-sized pieces.",
+    "Step 2: Prepare a coating station with flour, beaten egg, and bread crumbs seasoned with garlic powder, onion powder, salt, and pepper.",
+    "Step 3: Dredge the chicken pieces in flour, dip in egg, and coat with bread crumbs.",
+    "Step 4: Heat oil in a pan or fryer and fry the chicken nuggets until golden brown and crispy.",
+    "Step 5: Serve with your favorite dipping sauce."
+  ]
+},
+{
+  name: "Momos",
+  ingredients: [
+    "all-purpose flour", 
+    "water", 
+    "cabbage", 
+    "carrots", 
+    "onion", 
+    "ginger", 
+    "garlic", 
+    "soy sauce", 
+    "salt", 
+    "pepper", 
+    "oil for steaming"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Prepare the dough by mixing flour and water. Knead until smooth and set aside.",
+    "Step 2: Finely chop cabbage, carrots, onions, ginger, and garlic.",
+    "Step 3: Heat oil in a pan, sauté onions, ginger, and garlic, then add the vegetables. Cook for a few minutes.",
+    "Step 4: Add soy sauce, salt, and pepper to the vegetables, cook for another 2 minutes, then let the mixture cool.",
+    "Step 5: Roll out small portions of dough into thin discs.",
+    "Step 6: Place a spoonful of filling in the center, fold, and pinch the edges to form a pocket.",
+    "Step 7: Steam the momos for about 10-15 minutes until cooked.",
+    "Step 8: Serve hot with a spicy dipping sauce."
+  ]
+},
+{
+  name: "French Fries",
+  ingredients: [
+    "potatoes", 
+    "salt", 
+    "oil for frying", 
+    "pepper", 
+    "garlic powder"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Peel and cut the potatoes into thin strips.",
+    "Step 2: Soak the potato strips in water for 30 minutes to remove excess starch.",
+    "Step 3: Heat oil in a pan or deep fryer.",
+    "Step 4: Fry the potato strips in batches until golden brown and crispy.",
+    "Step 5: Remove from oil, drain excess oil, and season with salt, pepper, and garlic powder.",
+    "Step 6: Serve hot with ketchup or your favorite dipping sauce."
+  ]
+},
+{
+  name: "Paneer Tikka",
+  ingredients: [
+    "paneer (cottage cheese)", 
+    "yogurt", 
+    "lemon juice", 
+    "ginger-garlic paste", 
+    "red chili powder", 
+    "turmeric", 
+    "cumin powder", 
+    "garam masala", 
+    "salt", 
+    "oil", 
+    "skewers"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Cut the paneer into cubes and set aside.",
+    "Step 2: In a bowl, mix yogurt, lemon juice, ginger-garlic paste, red chili powder, turmeric, cumin powder, garam masala, and salt to make the marinade.",
+    "Step 3: Coat the paneer cubes in the marinade and let it sit for at least 30 minutes.",
+    "Step 4: Preheat the grill or oven. Place the marinated paneer cubes on skewers.",
+    "Step 5: Brush the paneer with some oil and grill for about 15-20 minutes, turning occasionally until golden brown.",
+    "Step 6: Serve hot with green chutney and onion rings."
+  ]
+},
+{
+  name: "Paratha",
+  ingredients: [
+    "whole wheat flour", 
+    "water", 
+    "salt", 
+    "oil or ghee"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: In a bowl, mix whole wheat flour, salt, and water to form a soft dough.",
+    "Step 2: Knead the dough for about 5-7 minutes, cover with a damp cloth, and let it rest for 15 minutes.",
+    "Step 3: Divide the dough into small balls.",
+    "Step 4: Roll each ball into a flat circle, using a little flour to prevent sticking.",
+    "Step 5: Heat a tawa or skillet and cook the paratha on both sides, adding oil or ghee.",
+    "Step 6: Serve hot with curry or yogurt."
+  ]
+},
+{
+  name: "Chicken 65",
+  ingredients: [
+    "chicken", 
+    "yogurt", 
+    "red chili powder", 
+    "turmeric", 
+    "garam masala", 
+    "curry leaves", 
+    "green chilies", 
+    "ginger-garlic paste", 
+    "cornflour", 
+    "all-purpose flour", 
+    "salt", 
+    "oil for frying"
+  ],
+  diet: "none",
+  steps: [
+    "Step 1: Marinate the chicken pieces with yogurt, red chili powder, turmeric, garam masala, ginger-garlic paste, salt, and a little cornflour. Let it sit for at least 30 minutes.",
+    "Step 2: Heat oil in a pan or deep fryer.",
+    "Step 3: Coat the marinated chicken pieces with all-purpose flour and cornflour mixture.",
+    "Step 4: Fry the chicken until crispy and golden brown.",
+    "Step 5: In a separate pan, heat a little oil, sauté curry leaves and green chilies, and toss the fried chicken pieces in the mixture.",
+    "Step 6: Serve hot with sliced onions and lemon wedges."
+  ]
+},
+{
+  name: "Schezwan Sauce",
+  ingredients: [
+    "red dried chilies", 
+    "garlic", 
+    "ginger", 
+    "soy sauce", 
+    "tomato ketchup", 
+    "vinegar", 
+    "sugar", 
+    "oil", 
+    "salt"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Soak the dried red chilies in warm water for 10-15 minutes and blend into a smooth paste.",
+    "Step 2: Heat oil in a pan, add finely chopped garlic and ginger, and sauté for a minute.",
+    "Step 3: Add the red chili paste and cook for 2-3 minutes.",
+    "Step 4: Add soy sauce, tomato ketchup, vinegar, sugar, and salt to the pan and mix well.",
+    "Step 5: Let the sauce cook on low heat for about 5-7 minutes.",
+    "Step 6: Cool the sauce before using in stir-fries or as a dipping sauce."
+  ]
+},
+{
+  name: "Chilli Paneer",
+  ingredients: [
+    "paneer", 
+    "capsicum", 
+    "onions", 
+    "green chilies", 
+    "garlic", 
+    "ginger", 
+    "soy sauce", 
+    "cornflour", 
+    "salt", 
+    "pepper", 
+    "oil"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Cut the paneer into cubes and deep fry until golden and crispy.",
+    "Step 2: In a pan, heat oil and sauté garlic, ginger, and green chilies.",
+    "Step 3: Add chopped onions and capsicum, stir-fry for a couple of minutes.",
+    "Step 4: Add soy sauce, salt, and pepper, and mix well.",
+    "Step 5: Add the fried paneer cubes to the pan and toss gently.",
+    "Step 6: In a small bowl, mix cornflour with water to make a slurry. Add it to the pan to thicken the sauce.",
+    "Step 7: Cook for another 2-3 minutes and serve hot with fried rice or naan."
+  ]
+},
+{
+  name: "Fried Rice",
+  ingredients: [
+    "cooked rice", 
+    "vegetables (carrot, peas, beans)", 
+    "onion", 
+    "garlic", 
+    "soy sauce", 
+    "green onions", 
+    "oil", 
+    "salt", 
+    "pepper", 
+    "eggs"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Heat oil in a pan, sauté chopped onions and garlic until fragrant.",
+    "Step 2: Add the chopped vegetables and stir-fry for 2-3 minutes.",
+    "Step 3: Add the cooked rice and mix well, breaking any lumps.",
+    "Step 4: Season with soy sauce, salt, and pepper.",
+    "Step 5: Push the rice to one side of the pan, scramble eggs on the other side, and then mix them into the rice.",
+    "Step 6: Garnish with chopped green onions and serve hot."
+  ]
+},
+{
+  name: "Gulab Jamun",
+  ingredients: [
+    "milk powder", 
+    "flour", 
+    "baking soda", 
+    "ghee", 
+    "milk", 
+    "sugar", 
+    "water", 
+    "cardamom powder", 
+    "rose water"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Mix milk powder, flour, baking soda, and a little ghee to form a dough.",
+    "Step 2: Add milk gradually to knead into a smooth dough.",
+    "Step 3: Shape the dough into small balls.",
+    "Step 4: Heat ghee in a pan and fry the balls on low heat until golden brown.",
+    "Step 5: In a separate pan, prepare the sugar syrup with water, sugar, cardamom, and rose water.",
+    "Step 6: Soak the fried gulab jamuns in the warm sugar syrup for 30 minutes.",
+    "Step 7: Serve hot or at room temperature."
+  ]
+},
+{
+  name: "Ghee",
+  ingredients: [
+    "unsalted butter"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Melt unsalted butter in a heavy-bottomed pan on medium heat.",
+    "Step 2: Continue cooking the butter, occasionally skimming off the foam that forms.",
+    "Step 3: Once the milk solids separate and turn golden brown, remove from heat.",
+    "Step 4: Strain the ghee into a container to remove the solids.",
+    "Step 5: Let it cool and store in an airtight container."
+  ]
+},
+{
+  name: "Ice Cream",
+  ingredients: [
+    "milk", 
+    "sugar", 
+    "cream", 
+    "vanilla extract", 
+    "chocolate chips (optional)"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Heat the milk in a saucepan until it thickens slightly.",
+    "Step 2: Add sugar to the milk and stir until dissolved.",
+    "Step 3: Add cream and vanilla extract, and mix well.",
+    "Step 4: Allow the mixture to cool, then pour it into an ice cream maker.",
+    "Step 5: Churn the mixture according to the ice cream maker instructions.",
+    "Step 6: Add chocolate chips or other desired mix-ins.",
+    "Step 7: Freeze for a few hours before serving."
+  ]
+},
+{
+  name: "Puffs",
+  ingredients: [
+    "puff pastry sheets", 
+    "vegetables (peas, carrots, potatoes)", 
+    "onions", 
+    "garlic", 
+    "ginger", 
+    "spices", 
+    "salt", 
+    "oil"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Prepare the vegetable filling by sautéing onions, garlic, ginger, and spices.",
+    "Step 2: Add the vegetables and cook until they are tender.",
+    "Step 3: Preheat the oven to 180°C.",
+    "Step 4: Cut puff pastry sheets into squares and place a spoonful of the vegetable filling in the center.",
+    "Step 5: Fold the pastry over the filling and seal the edges.",
+    "Step 6: Bake the puffs for 20-25 minutes or until golden and puffed.",
+    "Step 7: Serve hot with ketchup or chutney."
+  ]
+},
+{
+  name: "Frankie",
+  ingredients: [
+    "paratha (or chapati)", 
+    "potatoes", 
+    "onions", 
+    "tomato", 
+    "cucumber", 
+    "chutney", 
+    "spices", 
+    "lettuce", 
+    "cheese (optional)"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Prepare the paratha or chapati and set it aside.",
+    "Step 2: Boil the potatoes and mash them.",
+    "Step 3: Add spices to the mashed potatoes and sauté onions and tomatoes.",
+    "Step 4: Place the paratha on a flat surface and spread the mashed potatoes.",
+    "Step 5: Add onions, tomatoes, cucumbers, lettuce, and cheese if desired.",
+    "Step 6: Drizzle chutney over the filling.",
+    "Step 7: Roll the paratha and serve hot."
+  ]
+},
+{
+  name: "Kesar Halwa",
+  ingredients: [
+    "semolina (sooji)", 
+    "ghee", 
+    "milk", 
+    "sugar", 
+    "saffron (kesar)", 
+    "cardamom powder", 
+    "chopped nuts (cashews, almonds, pistachios)"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Soak the saffron strands in warm milk.",
+    "Step 2: Heat ghee in a pan, add semolina, and roast it until it turns golden brown.",
+    "Step 3: Add milk to the roasted semolina and cook for 5-7 minutes.",
+    "Step 4: Add sugar and the soaked saffron milk, and stir well.",
+    "Step 5: Cook until the halwa thickens and the ghee starts to separate.",
+    "Step 6: Add cardamom powder and chopped nuts.",
+    "Step 7: Serve hot as a dessert."
+  ]
+},
+{
+  name: "Baingan ka Bharta",
+  ingredients: [
+    "eggplant (baingan)", 
+    "onions", 
+    "tomatoes", 
+    "garlic", 
+    "ginger", 
+    "green chilies", 
+    "cumin seeds", 
+    "turmeric", 
+    "coriander powder", 
+    "garam masala", 
+    "cilantro", 
+    "oil", 
+    "salt"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Roast the eggplant on an open flame or in the oven until the skin is charred and the flesh becomes soft.",
+    "Step 2: Peel the charred skin and mash the roasted eggplant.",
+    "Step 3: Heat oil in a pan, add cumin seeds, and sauté until they splutter.",
+    "Step 4: Add chopped onions, garlic, ginger, and green chilies, and sauté until onions turn golden.",
+    "Step 5: Add chopped tomatoes, turmeric, coriander powder, and garam masala, and cook until the oil separates.",
+    "Step 6: Add the mashed eggplant to the pan and cook for 5-7 minutes.",
+    "Step 7: Garnish with cilantro and serve hot with roti or rice."
+  ]
+},
+{
+  name: "Potato Curry",
+  ingredients: [
+    "potatoes", 
+    "onions", 
+    "tomatoes", 
+    "garlic", 
+    "ginger", 
+    "green chilies", 
+    "cumin seeds", 
+    "turmeric", 
+    "coriander powder", 
+    "garam masala", 
+    "oil", 
+    "salt"
+  ],
+  diet: "vegetarian",
+  calories: 150,
+    protein: "4g",
+  steps: [
+    "Step 1: Boil and peel the potatoes, then cut them into cubes.",
+    "Step 2: Heat oil in a pan, add cumin seeds and sauté until they splutter.",
+    "Step 3: Add chopped onions, garlic, and ginger, and sauté until golden.",
+    "Step 4: Add chopped tomatoes and cook until soft.",
+    "Step 5: Add turmeric, coriander powder, garam masala, and salt. Mix well.",
+    "Step 6: Add the boiled potatoes and stir to coat them with the spices.",
+    "Step 7: Add water to achieve desired consistency and simmer for 10-15 minutes.",
+    "Step 8: Serve hot with roti or rice."
+  ]
+},
+{
+  name: "Mirchi Bajji",
+  ingredients: [
+    "large green chilies", 
+    "gram flour (besan)", 
+    "rice flour", 
+    "chili powder", 
+    "asafoetida", 
+    "salt", 
+    "turmeric", 
+    "water", 
+    "oil for frying"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Make a slit in the green chilies, remove seeds if you prefer less heat.",
+    "Step 2: In a bowl, mix gram flour, rice flour, chili powder, asafoetida, turmeric, and salt.",
+    "Step 3: Add water to make a thick batter.",
+    "Step 4: Heat oil in a pan for deep frying.",
+    "Step 5: Dip the chilies into the batter and coat them well.",
+    "Step 6: Fry the coated chilies until golden and crispy.",
+    "Step 7: Serve hot with chutney."
+  ]
+},
+{
+  name: "Idli",
+  ingredients: [
+    "idli rice", 
+    "urad dal (split black gram)", 
+    "fenugreek seeds", 
+    "water", 
+    "salt"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Wash and soak idli rice and urad dal separately for 6-8 hours.",
+    "Step 2: Add fenugreek seeds to the urad dal while soaking.",
+    "Step 3: Grind the soaked rice and dal together to a smooth batter using water as needed.",
+    "Step 4: Ferment the batter for 8-12 hours until it rises.",
+    "Step 5: Grease the idli molds with oil and pour the batter into each mold.",
+    "Step 6: Steam the idlis in a steamer for 10-12 minutes.",
+    "Step 7: Serve hot with chutney and sambar."
+  ]
+},{
+  name: "Tahari",
+  ingredients: [
+    "rice", 
+    "vegetables (carrot, peas, potato)", 
+    "onions", 
+    "ginger", 
+    "garlic", 
+    "green chilies", 
+    "turmeric", 
+    "coriander powder", 
+    "garam masala", 
+    "cumin seeds", 
+    "salt", 
+    "oil"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Heat oil in a pan, add cumin seeds, and sauté until they splutter.",
+    "Step 2: Add chopped onions, garlic, ginger, and green chilies. Sauté until golden brown.",
+    "Step 3: Add chopped vegetables and sauté for a few minutes.",
+    "Step 4: Add turmeric, coriander powder, and garam masala. Mix well.",
+    "Step 5: Add rice and salt. Stir well to coat the rice with spices.",
+    "Step 6: Add water and bring it to a boil. Reduce the heat, cover, and cook for 15-20 minutes.",
+    "Step 7: Serve hot with raita or pickle."
+  ]
+},
+{
+  name: "Khichdi",
+  ingredients: [
+    "rice", 
+    "yellow moong dal", 
+    "onion", 
+    "ginger", 
+    "garlic", 
+    "green chilies", 
+    "turmeric", 
+    "cumin seeds", 
+    "salt", 
+    "ghee", 
+    "water"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Wash rice and dal thoroughly.",
+    "Step 2: Heat ghee in a pressure cooker, add cumin seeds, and sauté until they splutter.",
+    "Step 3: Add chopped onions, ginger, garlic, and green chilies. Sauté until golden.",
+    "Step 4: Add rice, dal, turmeric, and salt. Mix well.",
+    "Step 5: Add water and bring to a boil. Close the lid and cook for 3-4 whistles.",
+    "Step 6: Serve hot with pickles or raita."
+  ]
+},
+{
+  name: "Puri",
+  ingredients: [
+    "whole wheat flour", 
+    "semolina", 
+    "salt", 
+    "water", 
+    "ghee or oil"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Mix whole wheat flour, semolina, and salt in a bowl.",
+    "Step 2: Gradually add water and knead into a soft dough.",
+    "Step 3: Divide the dough into small balls and roll them into small discs.",
+    "Step 4: Heat oil in a deep pan and fry the puris until golden and puffed.",
+    "Step 5: Serve with potato curry or chickpea curry."
+  ]
+},
+{
+  name: "Halwa",
+  ingredients: [
+    "semolina (sooji)", 
+    "ghee", 
+    "sugar", 
+    "milk", 
+    "cardamom powder", 
+    "chopped nuts"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Heat ghee in a pan, add semolina, and roast it until it turns golden brown.",
+    "Step 2: Add milk to the semolina and stir constantly.",
+    "Step 3: Add sugar and cook until the halwa thickens.",
+    "Step 4: Add cardamom powder and chopped nuts.",
+    "Step 5: Serve hot as a dessert."
+  ]
+},
+{
+  name: "Laddu",
+  ingredients: [
+    "gram flour (besan)", 
+    "ghee", 
+    "sugar", 
+    "cardamom powder", 
+    "chopped nuts"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Heat ghee in a pan and roast gram flour until golden brown.",
+    "Step 2: Add sugar and cardamom powder. Mix well.",
+    "Step 3: Once the mixture cools slightly, shape it into small balls (laddus).",
+    "Step 4: Garnish with chopped nuts and serve."
+  ]
+},
+{
+  name: "Bundi",
+  ingredients: [
+    "gram flour (besan)", 
+    "water", 
+    "cardamom powder", 
+    "sugar", 
+    "ghee", 
+    "saffron (optional)"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Mix gram flour and water to make a smooth batter.",
+    "Step 2: Heat ghee in a pan and drop small droplets of the batter into the hot ghee using a spoon or bundi maker.",
+    "Step 3: Fry until golden and drain the excess oil.",
+    "Step 4: Prepare a sugar syrup with sugar, water, and cardamom powder.",
+    "Step 5: Soak the fried bundi in the sugar syrup for 5-10 minutes and serve."
+  ]
+},
+{
+  name: "Jalebi",
+  ingredients: [
+    "all-purpose flour", 
+    "cornflour", 
+    "yeast", 
+    "sugar", 
+    "water", 
+    "cardamom powder", 
+    "saffron (optional)", 
+    "ghee for frying"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Prepare the batter by mixing flour, cornflour, yeast, and water.",
+    "Step 2: Let the batter ferment for 2-3 hours.",
+    "Step 3: Heat ghee in a pan and use a piping bag to form spiral shapes in the hot ghee.",
+    "Step 4: Fry until golden and crispy.",
+    "Step 5: Prepare a sugar syrup with sugar, water, and cardamom powder.",
+    "Step 6: Dip the fried jalebis in the sugar syrup and serve hot."
+  ]
+},
+{
+  name: "Barfi",
+  ingredients: [
+    "milk powder", 
+    "milk", 
+    "sugar", 
+    "ghee", 
+    "cardamom powder", 
+    "chopped nuts"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Heat milk and sugar in a pan until it thickens.",
+    "Step 2: Add milk powder and cook until the mixture forms a dough-like consistency.",
+    "Step 3: Add cardamom powder and ghee. Mix well.",
+    "Step 4: Transfer to a greased plate and set it.",
+    "Step 5: Garnish with chopped nuts and cut into pieces."
+  ]
+},
+{
+  name: "Custard",
+  ingredients: [
+    "milk", 
+    "sugar", 
+    "cornflour", 
+    "vanilla extract", 
+    "fruits (optional)"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Mix cornflour with a little milk to make a smooth paste.",
+    "Step 2: Heat the rest of the milk and sugar in a pan.",
+    "Step 3: Add the cornflour paste to the milk and cook until thickened.",
+    "Step 4: Add vanilla extract and stir well.",
+    "Step 5: Let it cool and serve with fresh fruits."
+  ]
+},
+{
+  name: "Upma",
+  ingredients: [
+    "semolina (sooji)", 
+    "onions", 
+    "green chilies", 
+    "ginger", 
+    "mustard seeds", 
+    "curry leaves", 
+    "turmeric", 
+    "salt", 
+    "water", 
+    "oil"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Heat oil in a pan, add mustard seeds, curry leaves, and sauté.",
+    "Step 2: Add chopped onions, ginger, and green chilies. Sauté until soft.",
+    "Step 3: Add semolina and roast until light golden brown.",
+    "Step 4: Add water, salt, and turmeric. Stir well.",
+    "Step 5: Cook for 3-4 minutes until the water is absorbed and the upma is fluffy.",
+    "Step 6: Serve hot with chutney or pickle."
+  ]
+},
+{
+  name: "Masala Oats",
+  ingredients: [
+    "oats", 
+    "onions", 
+    "tomatoes", 
+    "green chilies", 
+    "ginger", 
+    "garlic", 
+    "coriander powder", 
+    "turmeric", 
+    "cumin seeds", 
+    "mustard seeds", 
+    "salt", 
+    "water", 
+    "oil"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Heat oil in a pan, add mustard seeds and cumin seeds.",
+    "Step 2: Add chopped onions, ginger, garlic, and green chilies. Sauté until golden.",
+    "Step 3: Add chopped tomatoes and cook until soft.",
+    "Step 4: Add coriander powder, turmeric, and salt. Stir well.",
+    "Step 5: Add oats and water. Cook for 5-7 minutes until oats are cooked.",
+    "Step 6: Serve hot with yogurt or raita."
+  ]
+},
+{
+  name: "Noodles",
+  ingredients: [
+    "noodles", 
+    "onions", 
+    "bell peppers", 
+    "carrot", 
+    "cabbage", 
+    "soy sauce", 
+    "chili sauce", 
+    "vinegar", 
+    "salt", 
+    "oil"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Boil the noodles as per the instructions on the packet.",
+    "Step 2: Heat oil in a pan, add onions, bell peppers, carrots, and cabbage. Sauté until soft.",
+    "Step 3: Add soy sauce, chili sauce, vinegar, and salt. Stir well.",
+    "Step 4: Add boiled noodles and toss everything together.",
+    "Step 5: Serve hot with a side of chili sauce or chutney."
+  ]
+},
+{
+  name: "Ragi",
+  ingredients: [
+    "ragi flour", 
+    "water", 
+    "salt", 
+    "ghee"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Boil water in a pan with a pinch of salt.",
+    "Step 2: Gradually add ragi flour to the boiling water, stirring constantly.",
+    "Step 3: Cook for 5-7 minutes until the mixture thickens.",
+    "Step 4: Serve with ghee."
+  ]
+},
+{
+  name: "Coffee",
+  ingredients: [
+    "coffee powder", 
+    "water", 
+    "milk", 
+    "sugar"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Boil water and add coffee powder to it.",
+    "Step 2: Add sugar as per taste and stir.",
+    "Step 3: Add milk and bring to a boil.",
+    "Step 4: Serve hot."
+  ]
+},
+{
+  name: "Millets",
+  ingredients: [
+    "millets", 
+    "vegetables (carrot, peas, beans)", 
+    "onions", 
+    "ginger", 
+    "garlic", 
+    "cumin seeds", 
+    "salt", 
+    "water", 
+    "oil"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Heat oil in a pan, add cumin seeds, and sauté.",
+    "Step 2: Add chopped onions, ginger, and garlic. Sauté until soft.",
+    "Step 3: Add chopped vegetables and cook for a few minutes.",
+    "Step 4: Add millets, salt, and water. Cook for 10-15 minutes until millets are soft.",
+    "Step 5: Serve hot."
+  ]
+},
+{
+  name: "Buttermilk",
+  ingredients: [
+    "yogurt", 
+    "water", 
+    "salt", 
+    "cumin powder", 
+    "fresh cilantro"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Blend yogurt and water together to make a smooth mixture.",
+    "Step 2: Add salt, cumin powder, and chopped cilantro.",
+    "Step 3: Serve chilled as a refreshing drink."
+  ]
+},
+{
+  name: "Donda Fry",
+  ingredients: [
+    "donda (dried fish)", 
+    "onions", 
+    "garlic", 
+    "ginger", 
+    "green chilies", 
+    "turmeric", 
+    "red chili powder", 
+    "salt", 
+    "oil"
+  ],
+  diet: "non-vegetarian",
+  steps: [
+    "Step 1: Wash and soak dried fish in warm water.",
+    "Step 2: Heat oil in a pan, add chopped onions, ginger, garlic, and green chilies. Sauté until golden.",
+    "Step 3: Add turmeric, red chili powder, and salt.",
+    "Step 4: Add soaked donda and fry for 10-15 minutes until crispy.",
+    "Step 5: Serve hot with rice."
+  ]
+},
+{
+  name: "Tomato Curry",
+  ingredients: [
+    "tomatoes", 
+    "onions", 
+    "garlic", 
+    "ginger", 
+    "cumin seeds", 
+    "turmeric", 
+    "coriander powder", 
+    "salt", 
+    "oil"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Heat oil in a pan, add cumin seeds, and sauté.",
+    "Step 2: Add chopped onions, garlic, and ginger. Sauté until golden.",
+    "Step 3: Add chopped tomatoes and cook until soft.",
+    "Step 4: Add turmeric, coriander powder, and salt. Stir well.",
+    "Step 5: Simmer for 10 minutes and serve hot with rice or roti."
+  ]
+},
+{
+  name: "Pasta",
+  ingredients: [
+    "pasta", 
+    "tomatoes", 
+    "onions", 
+    "garlic", 
+    "basil", 
+    "olive oil", 
+    "parmesan cheese", 
+    "salt", 
+    "pepper"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Boil the pasta as per the package instructions.",
+    "Step 2: Heat olive oil in a pan, sauté chopped onions, garlic, and tomatoes.",
+    "Step 3: Add basil, salt, and pepper. Stir well.",
+    "Step 4: Add the boiled pasta to the sauce and toss.",
+    "Step 5: Serve hot, topped with parmesan cheese."
+  ]
+},
+{
+  name: "Pizza",
+  ingredients: [
+    "pizza dough", 
+    "tomato sauce", 
+    "cheese", 
+    "vegetables (bell peppers, olives, onions)", 
+    "herbs", 
+    "olive oil"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Preheat the oven to 220°C (430°F).",
+    "Step 2: Roll out the pizza dough and spread tomato sauce.",
+    "Step 3: Add cheese and vegetables.",
+    "Step 4: Drizzle olive oil and sprinkle herbs.",
+    "Step 5: Bake for 12-15 minutes and serve hot."
+  ]
+},
+{
+  name: "Burger",
+  ingredients: [
+    "burger buns", 
+    "beef or chicken patty", 
+    "lettuce", 
+    "tomato", 
+    "onion", 
+    "cheese slices", 
+    "mayonnaise", 
+    "ketchup", 
+    "pickles"
+  ],
+  diet: "non-vegetarian",
+  steps: [
+    "Step 1: Grill or pan-fry the beef or chicken patty until cooked through.",
+    "Step 2: Toast the burger buns on a grill or in a pan.",
+    "Step 3: Spread mayonnaise and ketchup on the buns.",
+    "Step 4: Place the cooked patty on the bottom bun.",
+    "Step 5: Add cheese, lettuce, tomato, onion, and pickles.",
+    "Step 6: Top with the other bun and serve hot with fries."
+  ]
+},
+{
+  name: "Sandwich",
+  ingredients: [
+    "bread slices", 
+    "cheese", 
+    "tomato", 
+    "lettuce", 
+    "mayonnaise", 
+    "cucumber", 
+    "butter"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Butter the bread slices.",
+    "Step 2: Spread mayonnaise on one slice.",
+    "Step 3: Layer cheese, tomato, cucumber, and lettuce on top.",
+    "Step 4: Close the sandwich with the other bread slice.",
+    "Step 5: Cut into halves and serve with chips or salad."
+  ]
+},
+{
+  name: "Irani Chai",
+  ingredients: [
+    "tea leaves", 
+    "water", 
+    "milk", 
+    "sugar", 
+    "cardamom", 
+    "cloves"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Boil water with tea leaves, cardamom, and cloves for a few minutes.",
+    "Step 2: Add sugar and milk to the boiling tea.",
+    "Step 3: Simmer the tea for 3-4 minutes.",
+    "Step 4: Strain and serve hot with a biscuit or snack."
+  ]
+},
+{
+  name: "Green Tea",
+  ingredients: [
+    "green tea leaves", 
+    "water", 
+    "honey (optional)", 
+    "lemon (optional)"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Boil water in a kettle or pan.",
+    "Step 2: Add green tea leaves to the water and steep for 2-3 minutes.",
+    "Step 3: Strain and pour into a cup.",
+    "Step 4: Add honey or lemon for extra flavor (optional)."
+  ]
+},
+{
+  name: "Cake",
+  ingredients: [
+    "flour", 
+    "sugar", 
+    "baking powder", 
+    "butter", 
+    "eggs", 
+    "milk", 
+    "vanilla extract", 
+    "salt"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Preheat the oven to 180°C (350°F).",
+    "Step 2: In a bowl, cream the butter and sugar together.",
+    "Step 3: Add eggs, vanilla extract, and milk. Mix well.",
+    "Step 4: In another bowl, sift the flour, baking powder, and salt.",
+    "Step 5: Gradually add the dry ingredients to the wet mixture and mix until smooth.",
+    "Step 6: Pour the batter into a greased cake tin and bake for 25-30 minutes.",
+    "Step 7: Allow to cool, then frost and serve."
+  ]
+},
+{
+  name: "Achar (Pickle)",
+  ingredients: [
+    "mangoes", 
+    "mustard seeds", 
+    "fenugreek seeds", 
+    "turmeric powder", 
+    "red chili powder", 
+    "salt", 
+    "mustard oil"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Peel and chop the mangoes into small pieces.",
+    "Step 2: Heat mustard oil in a pan and temper mustard seeds and fenugreek seeds.",
+    "Step 3: Add turmeric powder, red chili powder, and salt.",
+    "Step 4: Add mango pieces and cook for 5 minutes.",
+    "Step 5: Let it cool and store in a jar. Let it sit for a few days for the flavors to develop."
+  ]
+},
+{
+  name: "Roti",
+  ingredients: [
+    "whole wheat flour", 
+    "water", 
+    "salt", 
+    "ghee (optional)"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Mix flour and salt in a bowl.",
+    "Step 2: Gradually add water and knead to form a smooth dough.",
+    "Step 3: Divide the dough into small balls.",
+    "Step 4: Roll each ball into a flat disc.",
+    "Step 5: Cook on a hot griddle until brown spots form on both sides.",
+    "Step 6: Serve hot with curry or vegetables."
+  ]
+},
+{
+  name: "Vada",
+  ingredients: [
+    "urad dal (split black gram)", 
+    "onions", 
+    "green chilies", 
+    "ginger", 
+    "curry leaves", 
+    "salt", 
+    "oil"
+  ],
+  diet: "vegetarian",
+  steps: [
+    "Step 1: Soak urad dal for 4-5 hours and grind it into a smooth batter.",
+    "Step 2: Add chopped onions, green chilies, ginger, curry leaves, and salt to the batter.",
+    "Step 3: Heat oil in a deep pan.",
+    "Step 4: Shape the batter into small round or doughnut-like vadas.",
+    "Step 5: Deep fry the vadas until golden brown.",
+    "Step 6: Serve hot with chutney."
+  ]
+},
+    ];
+
+    const favorites = [];
+
+    function showSection(sectionId) {
+      document.querySelectorAll("section").forEach(section => section.classList.remove("active"));
+      document.getElementById(sectionId).classList.add("active");
+    }
+
+    document.getElementById("search-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const recipeName = document.getElementById("recipe-name").value.toLowerCase();
+      const ingredients = document.getElementById("ingredients").value.toLowerCase().split(",").map(i => i.trim());
+      const diet = document.getElementById("diet").value;
+
+      const filteredRecipes = recipes.filter(recipe =>
+        (diet === "none" || recipe.diet === diet) &&
+        (recipeName === "" || recipe.name.toLowerCase().includes(recipeName)) &&
+        ingredients.every(ingredient => recipe.ingredients.includes(ingredient))
+      );
+
+      const recipeList = document.getElementById("recipe-list");
+      recipeList.innerHTML = "";
+
+      if (filteredRecipes.length > 0) {
+        filteredRecipes.forEach(recipe => {
+          const card = document.createElement("div");
+          card.classList.add("recipe-card");
+          card.innerHTML = `
+            <h3>${recipe.name}</h3>
+            <p>Ingredients: ${recipe.ingredients.join(", ")}</p>
+            <button onclick="addToFavorites('${recipe.name}')">Add to Favorites</button>
+            <button onclick="viewSteps('${recipe.name}')">View Steps</button>
+          `;
+          recipeList.appendChild(card);
+        });
+      } else {
+        recipeList.innerHTML = "<p>No recipes found.</p>";
+      }
+    });
+
+    function addToFavorites(recipeName) {
+      const recipe = recipes.find(r => r.name === recipeName);
+      if (recipe && !favorites.includes(recipe)) {
+        favorites.push(recipe);
+        alert(`${recipe.name} added to favorites!`);
+        showFavorites();
+      }
+    }
+
+    function showFavorites() {
+      const favoritesList = document.getElementById("favorites-list");
+      favoritesList.innerHTML = "";
+      if (favorites.length > 0) {
+        favorites.forEach(recipe => {
+          const card = document.createElement("div");
+          card.classList.add("favorite-card");
+          card.innerHTML = `
+            <h3>${recipe.name}</h3>
+            <button onclick="viewSteps('${recipe.name}')">View Steps</button>
+          `;
+          favoritesList.appendChild(card);
+        });
+      } else {
+        favoritesList.innerHTML = "<p>No favorites added yet.</p>";
+      }
+    }
+
+    function viewSteps(recipeName) {
+      const recipe = recipes.find(r => r.name === recipeName);
+      const recipeDetails = document.getElementById("recipe-details");
+      recipeDetails.innerHTML = `
+        <h3>${recipe.name}</h3>
+        <p><strong>Ingredients:</strong> ${recipe.ingredients.join(", ")}</p>
+        <p><strong>Steps:</strong></p>
+        <ul>
+          ${recipe.steps.map(step => `<li>${step}</li>`).join("")}
+        </ul>
+      `;
+      showSection('recipe-steps');
+    }
+
+    function previewProfilePic(event) {
+      const file = event.target.files[0];
+      const reader = new FileReader();
+      reader.onload = function () {
+        document.getElementById("profile-pic-preview").style.display = "block";
+        document.getElementById("profile-pic-preview").src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+    // Add this function to handle voice search
+function startVoiceSearch() {
+  const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+  recognition.lang = 'en-US';
+  recognition.interimResults = false;
+
+  recognition.onstart = function() {
+    console.log("Voice recognition started. Speak now.");
+  };
+
+  recognition.onresult = function(event) {
+    const transcript = event.results[0][0].transcript;
+    
+    document.getElementById("ingredients").value = transcript; // Set the recognized text to the recipe name input
+    document.getElementById("search-form").dispatchEvent(new Event('submit')); // Trigger the search
+  };
+
+  recognition.onerror = function(event) {
+    console.error("Error occurred in recognition: " + event.error);
+  };
+
+  recognition.onend = function() {
+    console.log("Voice recognition ended.");
+  };
+
+  recognition.start();
+}
+
+// Add event listener for the voice search button
+document.getElementById("voice-search-button").addEventListener("click", startVoiceSearch);
+let isDarkMode = false;
+
+document.getElementById("theme-toggle").addEventListener("click", function () {
+  isDarkMode = !isDarkMode;
+  document.body.style.backgroundColor = isDarkMode ? "#333" : "#f2f2f2";
+  document.body.style.color = isDarkMode ? "#fff" : "#333";
+});
+document.getElementById("language-select").addEventListener("change", function() {
+  const selectedLanguage = this.value;
+  changeLanguage(selectedLanguage);
+});
+document.getElementById("language-select").addEventListener("change", function() {
+  const selectedLanguage = this.value;
+  changeLanguage(selectedLanguage);
+});
+
+  </script>
+  <!-- Add this HTML for the loading spinner -->
+<div id="loading-spinner" style="display:none;">
+  <img src="spinner.gif" alt="Loading..." />
+</div>
+
+<script>
+  document.getElementById("search-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    document.getElementById("loading-spinner").style.display = "block"; // Show spinner
+
+    // Existing search logic...
+    const recipeName = document.getElementById("recipe-name").value.toLowerCase();
+    const ingredients = document.getElementById("ingredients").value.toLowerCase().split(",").map(i => i.trim());
+    const diet = document.getElementById("diet").value;
+
+    // Simulate fetching data with a timeout
+    setTimeout(() => {
+      // Existing filtering logic...
+      const filteredRecipes = recipes.filter(recipe => {
+        // Filtering logic...
+      });
+
+      // Hide spinner after fetching
+      document.getElementById("loading-spinner").style.display = "none"; // Hide spinner
+      // Update recipe list...
+    }, 2000); // Simulated delay
+  });
+</script>
+</body>
+</html>
